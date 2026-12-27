@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+*.app/
+*.appex/
+*.dSYM/
+*.zip
+*.log
+*.localmdrequest
+*.newmdrequest
