@@ -57,3 +57,21 @@ bash build.sh         # 将应用构建到 .build 下的独立目录
 本项目新增代码与文档采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。这份许可对 Anthropic 等指定主体有限制。第三方原有内容继续遵循各自的 MIT 许可，详见[第三方声明](THIRD_PARTY_NOTICES.md)。
 
 基于 Chris S 的 [nyldn/finder.md](https://github.com/nyldn/finder.md/tree/a60ce7a9928151cf91d9bd66dd72eaa89c635b10) 精简，构建方式参考 Eli Samuel Sanchez 的 [finder-new-text-file](https://github.com/elisamuel40/finder-new-text-file)。本项目保留了一个创建动作，重写了文件创建和请求传递逻辑。与 Obsidian 官方无隶属关系。
+
+<!-- hackdion-sponsor:start -->
+
+---
+
+<a name="sponsor"></a>
+
+## ☕ 支持作者 · Sponsor
+
+如果这个项目帮到了你，欢迎用微信请我喝杯咖啡。谢谢你的支持！
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hackdion/github-open-source-suite/refs/heads/main/docs/sponsor/wechat.png" alt="微信扫码支持 hackdion · WeChat Pay" width="260">
+  <br>
+  <sub>微信扫码支持 · WeChat Pay</sub>
+</p>
+
+<!-- hackdion-sponsor:end -->
