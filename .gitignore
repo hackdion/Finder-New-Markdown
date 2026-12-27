@@ -4,6 +4,8 @@
 *.appex/
 *.dSYM/
 *.zip
+*.dmg
+__pycache__/
 *.log
 *.localmdrequest
 *.newmdrequest

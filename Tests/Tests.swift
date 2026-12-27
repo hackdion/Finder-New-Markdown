@@ -18,6 +18,22 @@ enum Tests {
         try fm.createDirectory(at: root, withIntermediateDirectories: false)
         defer { try? fm.removeItem(at: root) }
 
+        let appName = "新建 Markdown 文档.app"
+        let destinations = [root.appendingPathComponent("Applications", isDirectory: true),
+                            root.appendingPathComponent("Me/Applications", isDirectory: true)]
+        let system = destinations[0].appendingPathComponent(appName, isDirectory: true)
+        let personal = destinations[1].appendingPathComponent(appName, isDirectory: true)
+        func state(_ app: URL, _ enabled: Bool, _ id: String? = nil) -> Installation {
+            Installation.check(app: app, destinations: destinations, enabled: enabled) { _ in id }
+        }
+        precondition(state(root.appendingPathComponent(appName), true) == .copyToApplications)
+        precondition(state(system, false) == .enable)
+        precondition(state(personal, true) == .ready)
+        precondition(state(system, true, "local.hackdion.NewMarkdown") == .otherCopy(personal))
+        precondition(state(personal, false, "io.github.hackdion.FinderNewMarkdown") == .otherCopy(system))
+        precondition(state(personal, true, "test.different-app") == .ready)
+        print("PASS mounted image, both install locations, disabled/enabled and duplicate copies")
+
         let one = try MarkdownFileCreator.create(in: root)
         let empty = try Data(contentsOf: one)
         precondition(one.lastPathComponent == "未命名.md" && empty.isEmpty)
@@ -54,5 +70,18 @@ enum Tests {
         precondition(decoded.path == root.path && !fm.fileExists(atPath: pending.path))
         reject("repeated request") { _ = try CreateRequest.read(pending, in: root) }
         print("PASS one-time handoff")
+
+        let bad = root.appendingPathComponent(UUID().uuidString).appendingPathExtension(CreateRequest.suffix)
+        for data in [Data(), Data("relative".utf8), Data("/tmp\0unexpected".utf8), Data(repeating: 97, count: 16385)] {
+            try data.write(to: bad)
+            reject("malformed request of \(data.count) bytes") { _ = try CreateRequest.read(bad, in: root) }
+        }
+        let subfolder = root.appendingPathComponent("子目录 #1 %", isDirectory: true)
+        try fm.createDirectory(at: subfolder, withIntermediateDirectories: false)
+        let message = try CreateRequest.write(subfolder, in: root)
+        let selected = try MarkdownFileCreator.create(in: CreateRequest.read(message, in: root))
+        let result = try fm.contentsOfDirectory(atPath: subfolder.path)
+        precondition(result == ["未命名.md"] && selected.deletingLastPathComponent().path == subfolder.path)
+        print("PASS selected folder with special characters, from request to note")
     }
 }

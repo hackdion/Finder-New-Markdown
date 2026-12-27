@@ -3,6 +3,7 @@ import FinderSync
 
 final class Host: NSObject, NSApplicationDelegate {
     private var receivedFolder = false
+    private var setup: NSWindow?
 
     func application(_ application: NSApplication, open urls: [URL]) {
         receivedFolder = true
@@ -25,24 +26,18 @@ final class Host: NSObject, NSApplicationDelegate {
         }
     }
 
-    // Opening the app by hand gives a way to check the extension and its switch.
+    // The setup window is only for manual opens. Finder requests stay silent.
     func applicationDidFinishLaunching(_ notification: Notification) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [self] in
             guard !receivedFolder else { return }
+            setup = makeSetupWindow()
+            setup?.center()
+            setup?.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
-            let enabled = FIFinderSyncController.isExtensionEnabled
-            let alert = NSAlert()
-            alert.messageText = enabled ? "新建 Markdown 文档已启用" : "请启用访达扩展"
-            alert.informativeText = enabled
-                ? "在访达文件夹的空白处右键，选择“新建 Markdown 文档”。按回车键可改名，双击可打开。"
-                : "在系统设置中打开“新建 Markdown 文档”的访达扩展，然后在文件夹空白处右键。"
-            alert.addButton(withTitle: enabled ? "好" : "打开扩展设置")
-            alert.addButton(withTitle: enabled ? "打开扩展设置" : "取消")
-            let first = alert.runModal() == .alertFirstButtonReturn
-            if first != enabled { FIFinderSyncController.showExtensionManagementInterface() }
-            NSApp.terminate(nil)
         }
     }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 
 let app = NSApplication.shared
